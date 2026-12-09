@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+{% if definir %}
+<form method="post" class="card narrow stack">
+  <h1>Inventaire*</h1>
+  <p class="muted">Premier accès : aucun mot de passe n’est défini. Choisissez-en un ({{ min_len }} caractères minimum). Il sera stocké haché dans la base locale.</p>
+  <label>Nouveau mot de passe <input type="password" name="nouveau" autofocus required minlength="{{ min_len }}" autocomplete="new-password"></label>
+  <label>Confirmation <input type="password" name="confirmation" required minlength="{{ min_len }}" autocomplete="new-password"></label>
+  <button class="btn primary">Définir et entrer</button>
+</form>
+{% else %}
+<form method="post" class="card narrow stack">
+  <h1>Inventaire*</h1><p class="muted">Accès protégé.</p>
+  <label>Mot de passe <input type="password" name="mdp" autofocus required autocomplete="current-password"></label>
+  <button class="btn primary">Entrer</button>
+</form>
+{% endif %}
+{% endblock %}

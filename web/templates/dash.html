@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Dash — {{ intervenant.nom }}{% endblock %}
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<section class="dash-head">
+  <div>
+    <h1>Mon dashboard</h1>
+    <p class="muted">{{ intervenant.nom }} ({{ intervenant.initiales }}) —
+      neuf {{ totaux.neuf_kg }} kg · récup {{ totaux.usage_kg }} kg ·
+      {{ totaux.nb_bouteilles }} bouteille(s)</p>
+  </div>
+  <a class="btn" href="{{ url_for('dash') }}">Rafraîchir</a>
+</section>
+
+<section class="charts" aria-label="Camemberts">
+  <div class="chart-card">
+    <h2>Neuf (kg)</h2>
+    <div class="chart-wrap"><canvas id="chart-neuf"></canvas></div>
+    <p id="empty-neuf" class="empty-chart muted hidden">Aucune donnée neuf</p>
+  </div>
+  <div class="chart-card">
+    <h2>Usagé (kg)</h2>
+    <div class="chart-wrap"><canvas id="chart-usage"></canvas></div>
+    <p id="empty-usage" class="empty-chart muted hidden">Aucune donnée usagé</p>
+  </div>
+  <div class="chart-card">
+    <h2>Bouteilles (nb)</h2>
+    <div class="chart-wrap"><canvas id="chart-nb"></canvas></div>
+    <p id="empty-nb" class="empty-chart muted hidden">Aucune bouteille</p>
+  </div>
+</section>
+
+<section class="cols">
+  <div class="col card">
+    <div class="col-head">
+      <h2>Neuf</h2>
+      <button type="button" class="btn primary small" data-open-create="neuf">+ Créer bouteille</button>
+    </div>
+    <div class="pastilles">
+      {% for b in neuf %}
+      <div class="bottle" style="--c: {{ b.color }}" title="N° {{ b.numero }} — {{ b.fluide }} {{ b.masse_kg }} kg" data-sn="N° {{ b.numero }}" tabindex="0">
+        <div class="bottle-neck"></div>
+        <div class="bottle-body">
+          <span class="bottle-code">{{ b.fluide }}</span>
+          <span class="bottle-kg">{{ b.masse_kg }} kg</span>
+        </div>
+        <div class="bottle-base"></div>
+      </div>
+      {% else %}
+      <p class="muted">Aucune bouteille neuf — créez-en une.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col card">
+    <div class="col-head">
+      <h2>Récup.</h2>
+      <button type="button" class="btn primary small" data-open-create="usage">+ Créer bouteille</button>
+    </div>
+    <div class="pastilles">
+      {% for b in usage %}
+      <div class="bottle usage" style="--c: {{ b.color }}" title="N° {{ b.numero }} — {{ b.fluide }} {{ b.masse_kg }} kg" data-sn="N° {{ b.numero }}" tabindex="0">
+        <div class="bottle-neck"></div>
+        <div class="bottle-body">
+          <span class="bottle-code">{{ b.fluide }}</span>
+          <span class="bottle-kg">{{ b.masse_kg }} kg</span>
+        </div>
+        <div class="bottle-base"></div>
+      </div>
+      {% else %}
+      <p class="muted">Aucune bouteille récup — créez-en une (vide : poids ≈ tare).</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<dialog id="dlg-create">
+  <form method="post" action="{{ url_for('creer_bouteille') }}" class="stack" id="form-create">
+    <h3 id="dlg-title">Créer bouteille</h3>
+    <p class="muted">Pesée : <strong>tare</strong> + <strong>poids affiché</strong> (balance). kg gaz = poids − tare.</p>
+    <input type="hidden" name="etat" id="f-etat" value="neuf" />
+    <label>N° / SN *
+      <input name="numero" required autocomplete="off" />
+    </label>
+    <label>Fluide *
+      <select name="fluide_id" required>
+        {% for f in fluides %}
+        <option value="{{ f.id }}">{{ f.code }}{% if f.nom %} — {{ f.nom }}{% endif %}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Tare kg *
+      <input name="tare_kg" id="f-tare" inputmode="decimal" required placeholder="obligatoire" />
+    </label>
+    <label>Poids affiché kg *
+      <input name="poids_affiche_kg" id="f-poids" inputmode="decimal" required placeholder="lecture balance (gaz+tare)" />
+    </label>
+    <p class="calc" id="f-calc">kg gaz (calculé) : —</p>
+    <div class="row-actions">
+      <button type="button" class="btn" id="dlg-cancel">Annuler</button>
+      <button type="submit" class="btn primary">Créer</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.SUIVI_DASH = {
+    intervenantId: {{ intervenant.id }},
+    apiUrl: {{ url_for('api_dash', intervenant_id=intervenant.id)|tojson }}
+  };
+</script>
+<script src="{{ url_for('static', filename='js/dash.js') }}"></script>
+{% endblock %}

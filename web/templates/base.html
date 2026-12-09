@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{% block title %}Suivi gaz{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Suivi gaz</div>
+    <nav>
+      {% if session.get('intervenant_id') %}
+      {% set ep = request.endpoint or '' %}
+      <a href="{{ url_for('dash') }}" class="{{ 'active' if ep=='dash' }}">Mon dash</a>
+      <a href="{{ url_for('metier.intervention') }}" class="{{ 'active' if ep=='metier.intervention' }}">Intervention</a>
+      <a href="{{ url_for('metier.restitution') }}" class="{{ 'active' if ep=='metier.restitution' }}">Restitution</a>
+      <a href="{{ url_for('metier.inventaire') }}" class="{{ 'active' if ep.startswith('metier.inventaire') }}">Inventaire*</a>
+      <a href="{{ url_for('choisir_intervenant') }}">Changer d’intervenant</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flashes">
+    {% for cat, msg in messages %}
+    <div class="flash flash-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    UI web (Flask) · SQLite local · pivot tablette Doke · CustomTkinter = legacy desktop
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

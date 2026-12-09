@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Intervention{% endblock %}
+{% block content %}
+<h1>Intervention</h1>
+<p class="muted">Charge depuis une bouteille neuf et/ou récupération vers une bouteille usagée (N° CERFA obligatoire par récup). Le stock et le dash sont mis à jour immédiatement.</p>
+<form id="f-int" class="card stack">
+  <div class="grid2">
+    <label>Date <input type="date" name="date" value="{{ today }}" required></label>
+    <label>Client
+      <select name="client_id"><option value="">— choisir —</option>
+        {% for c in clients %}<option value="{{ c.id }}">{{ c.nom }}</option>{% endfor %}
+      </select></label>
+    <label>…ou nouveau client <input name="client_nom" placeholder="Nom du client"></label>
+    <label>Machine / équipement <input name="equipement" placeholder="ex. groupe froid chambre 2"></label>
+  </div>
+  <label>Notes <input name="notes"></label>
+
+  <div class="col-head"><h2>Charges (neuf)</h2><button type="button" class="btn small" id="add-charge">+ Charge</button></div>
+  <div id="charges" class="lines"></div>
+
+  <div class="col-head"><h2>Récupérations (usagé)</h2><button type="button" class="btn small" id="add-recup">+ Récup</button></div>
+  <div id="recups" class="lines"></div>
+
+  <div class="row-actions"><button class="btn primary" type="submit">Enregistrer l’intervention</button></div>
+  <p id="err" class="flash flash-error hidden"></p>
+</form>
+<script>window.FLUIDES = {{ fluides|tojson }};</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/intervention.js') }}"></script>{% endblock %}

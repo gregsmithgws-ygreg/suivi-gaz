@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Restitution{% endblock %}
+{% block content %}
+<h1>Restitution</h1>
+<p class="muted">(1) Neuf vide : n° + poids affiché (= tare seule si vide). (2) Usagé : n° + poids affiché (tare + gaz) + CERFA des récup concernées.</p>
+<form id="f-rest" class="card stack">
+  <div class="grid2">
+    <label>N° / SN bouteille
+      <input name="numero" list="mes-b" required autocomplete="off">
+      <datalist id="mes-b">{% for b in bouteilles %}<option value="{{ b.numero }}">{{ b.etat }} · {{ b.fluide }} · {{ b.masse_kg }} kg</option>{% endfor %}</datalist>
+    </label>
+    <label>Date <input type="date" name="date" value="{{ today }}"></label>
+    <label>Tare (kg) <input name="tare_kg" inputmode="decimal" required></label>
+    <label>Poids affiché balance (kg) <input name="poids_affiche_kg" inputmode="decimal" required></label>
+  </div>
+  <p id="info" class="muted"></p>
+  <p class="calc" id="calc"></p>
+  <div id="cerfa-box" class="hidden">
+    <h2>CERFA des récup concernées</h2>
+    <div id="cerfa-lies" class="muted"></div>
+    <div id="cerfa-list" class="stack"></div>
+  </div>
+  <label>Notes <input name="notes"></label>
+  <div class="row-actions"><button class="btn primary" type="submit">Valider la restitution</button></div>
+  <p id="err" class="flash flash-error hidden"></p>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/restitution.js') }}"></script>{% endblock %}

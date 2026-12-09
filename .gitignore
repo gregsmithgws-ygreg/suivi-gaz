@@ -1,0 +1,22 @@
+# Environnements Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Base SQLite locale (recréée par : python init_db.py)
+*.db
+*.db-journal
+*.sqlite
+
+# Exports CSV générés (le dossier est conservé)
+exports/*
+!exports/.gitkeep
+
+# Clé de session Flask générée localement
+.suivi_secret
+
+# Divers
+.env
+.idea/
+.vscode/

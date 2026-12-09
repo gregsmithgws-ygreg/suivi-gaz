@@ -1,0 +1,7 @@
+# Suivi gaz
+# UI cible = web (Flask) — compatible PC + tablette Doke Android (navigateur)
+flask>=3.0.0
+
+# Legacy desktop CustomTkinter (legacy V6, Windows seulement) — optionnel
+# customtkinter>=5.2.0
+# matplotlib>=3.8.0

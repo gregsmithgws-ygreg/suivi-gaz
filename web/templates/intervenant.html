@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Intervenant — Suivi gaz{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Qui êtes-vous ?</h1>
+  <p class="muted">Choix intervenant (pas de login complexe).</p>
+  <form method="post" class="stack">
+    <label>Intervenant
+      <select name="intervenant_id" required>
+        {% for i in intervenants %}
+        <option value="{{ i.id }}">{{ i.nom }} ({{ i.initiales }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="btn primary">Continuer</button>
+  </form>
+</section>
+{% endblock %}

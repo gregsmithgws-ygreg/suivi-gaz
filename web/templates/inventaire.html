@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Inventaire*{% endblock %}
+{% block content %}
+<section class="dash-head"><div><h1>Inventaire*</h1>
+<p class="muted">Global en service — neuf {{ tot.neuf }} kg · usagé {{ tot.usage }} kg · {{ stock|length }} bouteille(s)</p></div>
+<a class="btn" href="{{ url_for('metier.inventaire_logout') }}">Verrouiller</a></section>
+
+<section class="card"><h2>Stock global (neuf + usagé)</h2><div class="scroll">
+<table class="tbl"><tr><th>N°</th><th>Fluide</th><th>État</th><th>Détenteur</th><th class="num">kg</th></tr>
+{% for r in stock %}<tr><td>{{ r.numero }}</td><td>{{ r.fluide }}</td><td>{{ r.etat }}</td><td>{{ r.detenteur }}</td><td class="num">{{ r.masse_kg }}</td></tr>{% endfor %}
+</table></div></section>
+
+<section class="card"><h2>Ajustement (surplus / perte tracés)</h2>
+<form method="post" action="{{ url_for('metier.inventaire_ajustement') }}" class="grid2">
+  <label>N° bouteille <input name="numero" list="inv-b" required>
+    <datalist id="inv-b">{% for r in stock %}<option value="{{ r.numero }}">{{ r.fluide }} {{ r.masse_kg }} kg</option>{% endfor %}</datalist></label>
+  <label>Type <select name="type"><option value="ajust_surplus">Surplus (+)</option><option value="ajust_perte">Perte (−)</option></select></label>
+  <label>Masse (kg) <input name="masse_kg" inputmode="decimal" required></label>
+  <label>Période <select name="periode"><option {{ 'selected' if periode=='juin' }} value="juin">Juin</option><option {{ 'selected' if periode=='decembre' }} value="decembre">Décembre</option></select></label>
+  <label>Année <input name="annee" type="number" value="{{ annee }}"></label>
+  <label>Motif <input name="motif" required placeholder="ex. écart pesée inventaire"></label>
+  <div><button class="btn primary">Enregistrer l’ajustement</button></div>
+</form>
+{% if ajusts %}<table class="tbl"><tr><th>Date</th><th>N°</th><th>Type</th><th class="num">Δ kg</th><th>Inventaire</th><th>Motif</th></tr>
+{% for a in ajusts %}<tr><td>{{ a.date }}</td><td>{{ a.numero }}</td><td>{{ a.type }}</td><td class="num">{{ a.delta_kg }}</td><td>{{ a.periode }} {{ a.annee }}</td><td>{{ a.motif }}</td></tr>{% endfor %}</table>{% endif %}
+</section>
+
+<section class="card" id="cerfa"><h2>Pointage originaux CERFA <span class="badge {{ 'warn' if manquants else 'ok' }}">{{ manquants }} non pointé(s)</span></h2>
+<div class="scroll"><table class="tbl"><tr><th>Bouteille</th><th>CERFA</th><th>Client</th><th class="num">kg</th><th>Original</th><th></th></tr>
+{% for c in cerfas %}<tr><td>{{ c.bouteille }}</td><td>{{ c.cerfa }}</td><td>{{ c.client }}</td><td class="num">{{ c.masse_kg or '' }}</td>
+<td>{% if c.original_present %}<span class="badge ok">✓ {{ c.date_pointage }}</span>{% else %}<span class="badge warn">manquant</span>{% endif %}</td>
+<td><form method="post" action="{{ url_for('metier.inventaire_pointer') }}" class="inline">
+<input type="hidden" name="cerfa_id" value="{{ c.cerfa_id }}"><input type="hidden" name="bouteille_id" value="{{ c.bouteille_id }}">
+<input type="hidden" name="present" value="{{ '0' if c.original_present else '1' }}">
+<button class="btn small">{{ 'Dépointer' if c.original_present else 'Pointer' }}</button></form></td></tr>{% endfor %}
+</table></div></section>
+
+<section class="card" id="exports"><h2>Exports</h2>
+<p class="muted">Trackdéchets : les originaux CERFA non pointés sont signalés, sans bloquer l’export.</p>
+<div class="row-actions" style="justify-content:flex-start">
+{% for t,l in [('compta','Compta'),('logistique','Logistique'),('trackdechets','Trackdéchets')] %}
+<form method="post" action="{{ url_for('metier.inventaire_export', typ=t) }}" class="inline"><button class="btn primary">Export {{ l }}</button></form>{% endfor %}
+</div>
+{% if exports %}<table class="tbl"><tr><th>Horodatage</th><th>Type</th><th class="num">Lignes</th><th>Avert.</th><th>Fichier</th></tr>
+{% for e in exports %}<tr><td>{{ e.horodatage }}</td><td>{{ e.type }}</td><td class="num">{{ e.nb_lignes }}</td>
+<td>{% if e.nb_avertissements %}<span class="badge warn" title="{{ e.avertissement }}">{{ e.nb_avertissements }}</span>{% endif %}</td>
+<td><a href="{{ url_for('metier.inventaire_fichier', name=e.fichier) }}">{{ e.fichier }}</a></td></tr>{% endfor %}</table>{% endif %}
+</section>
+
+<section class="card"><h2>Mot de passe Inventaire*</h2>
+<form method="post" action="{{ url_for('metier.inventaire_mdp') }}" class="grid2">
+<label>Ancien <input type="password" name="ancien" required></label>
+<label>Nouveau <input type="password" name="nouveau" required minlength="6"></label>
+<div><button class="btn">Changer</button></div></form></section>
+{% endblock %}

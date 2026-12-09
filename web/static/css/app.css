@@ -1,0 +1,223 @@
+:root {
+  --bg: #0f1419;
+  --card: #1a2332;
+  --text: #e8eef7;
+  --muted: #9aabbf;
+  --accent: #3b82f6;
+  --accent2: #22c55e;
+  --danger: #ef4444;
+  --ok: #16a34a;
+  --border: #2a3a4f;
+  --radius: 14px;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+a { color: var(--accent); text-decoration: none; }
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  background: #121a24;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.brand { font-weight: 700; font-size: 1.1rem; }
+.brand span { color: var(--accent); font-weight: 600; }
+.topbar nav a { margin-left: 14px; color: var(--muted); }
+.topbar nav a:hover { color: var(--text); }
+.container { width: min(1100px, 100%); margin: 0 auto; padding: 16px; flex: 1; }
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.75rem;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.card.narrow { max-width: 420px; margin: 40px auto; }
+.muted { color: var(--muted); }
+.hidden { display: none !important; }
+.flashes { width: min(1100px, 100%); margin: 10px auto 0; padding: 0 16px; }
+.flash { padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; }
+.flash-ok { background: rgba(22,163,74,.2); border: 1px solid var(--ok); }
+.flash-error { background: rgba(239,68,68,.15); border: 1px solid var(--danger); }
+.btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: #243246;
+  color: var(--text);
+  border-radius: 10px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font: inherit;
+}
+.btn:hover { filter: brightness(1.1); }
+.btn.primary { background: var(--accent); border-color: transparent; color: #fff; font-weight: 600; }
+.btn.small { padding: 6px 10px; font-size: 0.85rem; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.stack label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+.stack input, .stack select, select, input {
+  background: #0f1722;
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font: inherit;
+}
+.dash-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.dash-head h1 { margin: 0 0 4px; font-size: 1.5rem; }
+.charts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.chart-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  min-height: 260px;
+}
+.chart-card { min-width: 0; overflow: hidden; }
+/* Conteneur à hauteur FIXE : indispensable avec Chart.js maintainAspectRatio:false,
+   sinon le canvas fait grandir son parent à chaque resize (boucle infinie). */
+.chart-wrap { position: relative; height: 240px; max-height: 240px; width: 100%; overflow: hidden; }
+.chart-wrap canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+.chart-card h2 { margin: 0 0 8px; font-size: 1rem; text-align: center; }
+.empty-chart { text-align: center; margin: 8px 0 0; }
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.col-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.col-head h2 { margin: 0; }
+.pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-end;
+  min-height: 120px;
+}
+
+/* Pastille forme bouteille */
+.bottle {
+  --c: #3b82f6;
+  width: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,.35));
+  cursor: default;
+}
+.bottle-neck {
+  width: 22px;
+  height: 14px;
+  background: color-mix(in srgb, var(--c) 75%, #000);
+  border-radius: 4px 4px 0 0;
+  border: 2px solid color-mix(in srgb, var(--c) 50%, #fff);
+  border-bottom: none;
+}
+.bottle-body {
+  width: 64px;
+  min-height: 78px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 85%, #fff), var(--c) 40%, color-mix(in srgb, var(--c) 70%, #000));
+  border: 2px solid color-mix(in srgb, var(--c) 40%, #fff);
+  border-radius: 10px 10px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 6px 4px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,.5);
+}
+.bottle-code { font-weight: 800; font-size: 0.78rem; line-height: 1.1; }
+.bottle-kg { font-size: 0.7rem; opacity: .95; margin-top: 2px; }
+.bottle-base {
+  width: 54px;
+  height: 8px;
+  margin-top: -2px;
+  background: color-mix(in srgb, var(--c) 55%, #000);
+  border-radius: 0 0 8px 8px;
+}
+.bottle.usage .bottle-body {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, #f59e0b), var(--c));
+}
+
+dialog {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text);
+  padding: 0;
+  width: min(440px, 94vw);
+}
+dialog::backdrop { background: rgba(0,0,0,.55); }
+dialog form { padding: 18px; }
+dialog h3 { margin: 0; }
+.row-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.calc { font-weight: 600; color: var(--accent2); margin: 0; }
+
+@media (max-width: 860px) {
+  .charts { grid-template-columns: 1fr; }
+  .cols { grid-template-columns: 1fr; }
+  .dash-head { flex-direction: column; }
+}
+
+/* --- écrans métier --- */
+.topbar nav a.active { color: var(--text); font-weight: 700; border-bottom: 2px solid var(--accent); }
+.flash-warn { background: rgba(234,179,8,.18); border: 1px solid #eab308; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.lines { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.line { display: grid; grid-template-columns: 2fr 1fr 1.3fr auto; gap: 8px; align-items: end; padding: 8px; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; }
+.line label { display: flex; flex-direction: column; gap: 3px; font-size: .8rem; }
+.line .newb { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+table.tbl { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.tbl th, .tbl td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left; }
+.tbl td.num { text-align: right; }
+.badge { padding: 2px 8px; border-radius: 999px; font-size: .75rem; background: rgba(255,255,255,.1); }
+.badge.warn { background: rgba(234,179,8,.25); }
+.badge.ok { background: rgba(22,163,74,.25); }
+section.card { margin-bottom: 16px; }
+.inline { display: inline; }
+.scroll { max-height: 420px; overflow: auto; }
+@media (max-width: 700px) { .line { grid-template-columns: 1fr 1fr; } }
+/* Tooltip n°/SN au survol des pastilles (en plus du title natif) */
+.bottle { position: relative; cursor: help; }
+.bottle[data-sn]:hover::after, .bottle[data-sn]:focus::after {
+  content: attr(data-sn); position: absolute; bottom: calc(100% + 6px); left: 50%;
+  transform: translateX(-50%); white-space: nowrap; background: #111827; color: #fff;
+  padding: 4px 8px; border-radius: 6px; font-size: .75rem; z-index: 20; pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0,0,0,.4);
+}
+.pastilles { overflow: visible; }
